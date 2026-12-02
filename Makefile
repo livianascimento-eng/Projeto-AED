@@ -6,7 +6,7 @@ APP = $(BUILD)/miniplayer
 all: $(APP)
 $(BUILD):
 	mkdir -p $(BUILD)
-$(APP): src/main.c src/miniplayer.c src/player.c src/pilha.c src/lse.c include/miniplayer.h include/player.h include/pilha.h include/lse.h include/musica.h | $(BUILD)
+$(APP): src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c $(wildcard include/*.h) | $(BUILD)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@
 $(BUILD)/test_musica: tests/test_musica.c src/musica.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@
@@ -21,10 +21,12 @@ test_futuras: $(BUILD)/test_musica $(BUILD)/test_lse $(BUILD)/test_pilha $(BUILD
 clean:
 	rm -rf $(BUILD)
 
-# Testes das etapas implementadas; os testes futuros continuam disponiveis.
+# Testes das missoes (missoes/M*/Makefile.incremental).
 ARQUIVOS_MISSOES := $(wildcard missoes/M*/Makefile.incremental)
 TESTES_MISSOES := $(patsubst missoes/M%/Makefile.incremental,test_m%,$(ARQUIVOS_MISSOES))
 -include $(ARQUIVOS_MISSOES)
+# Desde a M09 o player usa a fila: o teste da M07 tambem precisa de fila.c.
+build/test_m07_incremental: src/fila.c include/fila.h
 .PHONY: test_missoes
 test_m01: $(BUILD)/test_musica
 	./$(BUILD)/test_musica
@@ -37,7 +39,14 @@ build/test_proprios: tests/test_m05_m08_proprios.c src/player.c src/pilha.c src/
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@
 test_proprios: build/test_proprios
 	./build/test_proprios
-test: test_proprios test_futuras
+test: test_proprios test_futuras test_miniplayer
+
+# Integracao da biblioteca com o player (M09).
+.PHONY: test_miniplayer
+build/test_miniplayer: tests/test_miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c $(wildcard include/*.h) | $(BUILD)
+	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@
+test_miniplayer: build/test_miniplayer
+	./build/test_miniplayer
 
 # Teste extra: requer GNU ld (usado no Linux).
 .PHONY: test_falhas

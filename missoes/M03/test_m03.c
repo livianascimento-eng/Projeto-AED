@@ -1,3 +1,4 @@
+/* Testes aditivos da M03. Executar a partir da raiz com o Makefile incremental. */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>

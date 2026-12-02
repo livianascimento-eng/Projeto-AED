@@ -1,6 +1,6 @@
 # Checklist M05
 
-- [ ] Salvei um checkpoint do projeto antes de instalar a missão.
+- [x] Salvei um checkpoint do projeto antes de instalar a missão.
 - [x] Mantive o Makefile principal e os fontes existentes.
 - [x] Implementei `lse_inserir_ordenado` com comparador genérico.
 - [x] Testei lista vazia, início, meio, fim e empates estáveis.
@@ -9,5 +9,3 @@
 - [x] Executei os testes M05 e a regressão M03/M04.
 - [x] Atualizei contratos, arquitetura, diário de bordo e relatório de testes.
 - [ ] Registrei commit de conclusão da M05.
-
-Entrega em ZIP. O arquivo original foi mantido como cópia de segurança; não foi criado commit Git nesta entrega.

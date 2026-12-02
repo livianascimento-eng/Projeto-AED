@@ -6,6 +6,6 @@ if errorlevel 1 (
  exit /b 1
 )
 if not exist build mkdir build
-gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude src/main.c src/miniplayer.c src/player.c src/pilha.c src/lse.c -o build/miniplayer.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c -o build/miniplayer.exe
 if errorlevel 1 exit /b 1
 build\miniplayer.exe

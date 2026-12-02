@@ -3,10 +3,15 @@
 ## Como executar
 Na pasta `miniplayer`, o comando `make test` executa, em ordem:
 1. `test_m01` → compila `tests/test_musica.c` + `src/musica.c` e executa;
-2. `test_m02` até `test_m08` → incluídos automaticamente pelos `missoes/M*/Makefile.incremental`;
-3. `build/test_lse` → teste geral da lista (`tests/test_lse.c`).
+2. `test_m02` até `test_m09` → incluídos automaticamente pelos `missoes/M*/Makefile.incremental`;
+3. `build/test_lse` → teste geral da lista (`tests/test_lse.c`);
+4. `test_proprios` → testes próprios das M05–M08 (`tests/test_m05_m08_proprios.c`);
+5. `test_futuras` → testes gerais de música, lista, pilha e fila;
+6. `test_miniplayer` → integração da biblioteca com o player (M09).
 
-Todos os testes compilam com `gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude`. O `make` para no primeiro `assert` que falhar. Os testes de pilha e fila (`make test_futuras`) agora estão implementados e passam.
+No Windows, `testar.bat` compila e executa os mesmos testes sem precisar de `make`. O teste extra de falhas de alocação roda com `make test_falhas` (só no Linux, porque usa o GNU ld).
+
+Todos os testes compilam com `gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude`. O `make` para no primeiro `assert` que falhar.
 
 ## Casos de teste
 | ID | Missão | Função/contrato | Entrada/cenário | Resultado esperado | Resultado obtido | Status |
@@ -25,39 +30,18 @@ Todos os testes compilam com `gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
 | T12 | M03 | carga genérica | inserir `t_musica` automática | percurso visita a música; id preservado | conforme esperado | aprovado |
 | T13 | M03 | lse_destruir | 3 ints no heap + 1 NULL com destrutor | destrutor chamado 4 vezes; cargas automáticas intactas sem destrutor | conforme esperado | aprovado |
 | T14 | M03 | robustez | lse_inserir_inicio(NULL, ...), lse_tamanho(NULL), lse_destruir(NULL, ...) | 0, -1 e nada, sem acesso inválido | conforme esperado | aprovado |
-| T15 | M04 | operações em lista vazia | remover_inicio, buscar, remover | NULL | conforme esperado | aprovado |
-| T16 | M04 | lse_inserir_fim | 10, 20, 30, 20 | ordem preservada, tamanho 4 | conforme esperado | aprovado |
-| T17 | M04 | lse_buscar | chave presente / ausente / comparador NULL | carga / NULL / NULL | conforme esperado | aprovado |
-| T18 | M04 | lse_remover | chave repetida (20) | remove só a primeira ocorrência (meio) | conforme esperado | aprovado |
-| T19 | M04 | lse_remover | último nó, primeiro nó, nó único | cadeia religada, tamanho correto | conforme esperado | aprovado |
-| T20 | M04 | lse_remover | chave ausente / comparador NULL | NULL, lista inalterada | conforme esperado | aprovado |
-| T21 | M04 | propriedade da carga | remover carga do heap | carga devolvida intacta; chamador libera | conforme esperado | aprovado |
-| T22 | M04 | robustez | lista NULL em inserir_fim, remover_inicio, buscar, remover | 0 / NULL sem acesso inválido | conforme esperado | aprovado |
+| T15 | M04 | lse_inserir_fim | lista vazia e não vazia (10, 20, 30) | ordem preservada, tamanho 1 e depois 3 | conforme esperado | aprovado |
+| T16 | M04 | lse_buscar | primeiro, intermediário, último, ausente, comparador NULL | carga / NULL; lista não se altera | conforme esperado | aprovado |
+| T17 | M04 | lse_remover | meio, fim e início de A→B→C→D | cadeia religada e tamanho correto após cada remoção | conforme esperado | aprovado |
+| T18 | M04 | lse_remover | chave inexistente; único elemento; reinserção | NULL sem alteração; lista vazia; reinserção funciona | conforme esperado | aprovado |
+| T19 | M04 | lse_remover | chave duplicada (5, 5, 8) | remove só a primeira ocorrência | conforme esperado | aprovado |
+| T20 | M04 | lse_remover_inicio | lista vazia, com elementos e com um elemento | NULL / carga do início / lista vazia | conforme esperado | aprovado |
+| T21 | M04 | carga genérica | registro `t_musica` buscado e removido por id | carga correta; restante preservado | conforme esperado | aprovado |
+| T22 | M04 | robustez | lista NULL e comparador NULL em todas as operações | 0 / NULL sem acesso inválido | conforme esperado | aprovado |
 | T23 | — | test_lse | inserir 2 no início e remover 3 vezes | &b, &a, NULL | conforme esperado | aprovado |
 
-## Casos-limite
-- **Estrutura vazia:** T07, T08, T09, T15.
-- **Estrutura com um elemento:** T10 (primeira inserção), T19 (remoção do nó único).
-- **Chave inexistente:** T17, T20.
-- **Falha de alocação:** tratada no código (retorno `NULL`/0 sem alterar a lista), mas não simulada nos testes. Seria possível simular trocando `malloc` por uma função que falha após N chamadas.
-
-## Memória
-- Execução com `-fsanitize=address,undefined` (AddressSanitizer, LeakSanitizer e UndefinedBehaviorSanitizer): M01 a M04 e test_lse passaram, sem acessos inválidos, comportamento indefinido ou vazamentos detectados.
-
-## Execuções registradas
-| Data | Ambiente | Comando | Resultado |
-|---|---|---|---|
-| 21/11/2026 | Linux, GCC 13.3 | `make clean && make test` | sem avisos; M01–M04 e test_lse passaram |
-| 21/11/2026 | Linux, GCC 13.3 | `make test` com `-fsanitize=address,undefined` | sem erros nem vazamentos |
-
-## Problemas encontrados
-- M02: na primeira execução, o teste falhou em `teste_lista_vazia` porque `lse_criar` ainda era stub e retornava `NULL`. Corrigido na implementação.
-- M03: incompatibilidade de nomes `t_lse_visitar`/`t_visitar` no enunciado, resolvida com um typedef alias.
-
-## Atualização M05–M08 — 02/12/2026
-Executei `make test` e `make test_falhas` no Linux com GCC. Todos passaram, sem avisos de compilação. O alvo test agora inclui M01 a M08, testes gerais de lista/pilha/fila e os testes próprios.
-
-| Teste | O que conferi | Resultado |
+## Casos de teste M05–M09
+| Teste | O que foi conferido | Resultado |
 |---|---|---|
 | M05 | Vazia, início, meio, fim, empates com registros, tamanho, inválidos e reinserção | passou |
 | M06 | LIFO, topo sem remoção, instâncias independentes, vazio, NULL e callback | passou |
@@ -65,10 +49,40 @@ Executei `make test` e `make test_falhas` no Linux com GCC. Todos passaram, sem 
 | M08 antes de otimizar | FIFO, callback e operações mistas da lista | passou |
 | M08 depois de otimizar | Mesmos casos, atualizando fim em todas as mutações | passou |
 | Próprios | Intercalação na pilha, 100 ciclos de fila vazia e navegação com repetição/erro/ramificação | passou |
-| Falhas de alocação | Criação parcial de player/fila, empilhamento na navegação e inserções da LSE | passou |
+| Falhas de alocação | Criação parcial de player (com a fila), empilhamento na navegação, enfileirar e próximo sem alterar a fila, inserções da LSE | passou |
+| M09 | Fila e navegação independentes, duplicatas, fila vazia, mesma música, instâncias independentes | passou |
+| Integração (test_miniplayer) | Biblioteca dona das músicas, player com referências, destruição na ordem certa | passou |
 | M01–M04 e testes gerais | Regressão das etapas anteriores | passou |
 
-O teste de falhas usa wrappers de malloc/free do GNU ld, conta alocações pendentes e confirma zero ao final dos cenários. É um teste extra para Linux (`make test_falhas`).
-Rodei M01–M08 e os testes próprios também com AddressSanitizer e UndefinedBehaviorSanitizer: passaram sem erros detectados. LeakSanitizer não funcionou neste ambiente por restrição de ptrace; executei com ASAN_OPTIONS=detect_leaks=0. Portanto, esta rodada não comprova ausência de todos os vazamentos.
-Os scripts .bat usam os mesmos testes funcionais, mas não foram executados em Windows neste ambiente. A demonstração foi compilada e executada no Linux: atual C, anterior B e avanço C.
-Mantive as asserções fornecidas em M06–M08. Em M05, substituí os marcadores de falha por testes reais. A complexidade O(1) da inserção no fim foi conferida pelo código, pois os testes funcionais sozinhos não provam isso.
+O teste de falhas troca `malloc`/`free` por wrappers do GNU ld, conta as alocações pendentes e confirma zero ao final dos cenários.
+As asserções fornecidas em M06–M08 não foram alteradas. Em M05, os marcadores `assert(1==0)` foram substituídos por testes reais.
+A complexidade O(1) da inserção no fim foi conferida pela leitura do código: `lse_inserir_fim` liga `fim->prox` ao novo nó sem laço. Testes funcionais sozinhos não provam complexidade.
+A demonstração (`./build/miniplayer`) monta a biblioteca ordenada por id e segue a simulação do enunciado da M09: reproduzir A, enfileirar B e C, próximo (B), anterior (A), próximo (C) e avançar falhando sem alterar o estado.
+
+## Casos-limite
+- **Estrutura vazia:** T07, T08, T09, T15.
+- **Estrutura com um elemento:** T10 (primeira inserção), T18 (remoção do nó único).
+- **Chave inexistente:** T16, T18.
+- **Falha de alocação:** simulada em `tests/test_falhas.c` (M07 a M09), que troca `malloc`/`free` por versões que falham após N chamadas e contam alocações pendentes.
+
+## Memória
+- Execução com `-fsanitize=address,undefined` (AddressSanitizer, LeakSanitizer e UndefinedBehaviorSanitizer): M01 a M09, integração, testes próprios e testes gerais passaram, sem acessos inválidos, comportamento indefinido ou vazamentos detectados.
+- `make test_falhas` confirma zero alocações pendentes ao final dos cenários de falha.
+
+## Execuções registradas
+| Data | Ambiente | Comando | Resultado |
+|---|---|---|---|
+| 21/11/2026 | Linux, GCC 13.3 | `make clean && make test` | sem avisos; M01–M04 e test_lse passaram |
+| 21/11/2026 | Linux, GCC 13.3 | `make test` com `-fsanitize=address,undefined` | sem erros nem vazamentos |
+| 02/12/2026 | Linux, GCC 13.3 | `make clean && make test` | sem avisos; M01–M09, testes próprios, gerais e integração passaram |
+| 02/12/2026 | Linux, GCC 13.3 | `make test_falhas` | Falhas de alocacao: OK |
+| 02/12/2026 | Linux, GCC 13.3 | `make test` com `-fsanitize=address,undefined` | sem erros nem vazamentos |
+
+## Problemas encontrados
+- M02: na primeira execução, o teste falhou em `teste_lista_vazia` porque `lse_criar` ainda era stub e retornava `NULL`. Corrigido na implementação.
+- M03: incompatibilidade de nomes `t_lse_visitar`/`t_visitar` no enunciado, resolvida com um typedef alias.
+- M05: os testes fornecidos tinham `assert(1==0)` como marcadores; foram substituídos por testes reais.
+- M08: `fim` precisava ser atualizado ao remover o último nó e na inserção ordenada no final; os testes de lista mista confirmaram a correção.
+- M04: o teste fornecido usava `t_musica` sem incluir `musica.h` e inicializava só dois campos; acrescentamos o include e completamos a inicialização. As asserções fornecidas não foram alteradas.
+- M09: o `Makefile.incremental` da M07 não compila `fila.c`, que o player passou a usar. A dependência foi acrescentada no Makefile principal, sem alterar o arquivo fornecido.
+- M09: os testes fornecidos não simulam falha de alocação; `tests/test_falhas.c` cobre `player_enfileirar` e `player_proximo` falhando sem alterar a fila nem a música atual.

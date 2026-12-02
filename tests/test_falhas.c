@@ -23,7 +23,7 @@ static int cmp(const void *a,const void *b) {
     return (*(const int*)a>*(const int*)b)-(*(const int*)a<*(const int*)b);
 }
 int main(void) {
-    for (int i=0;i<5;i++) {
+    for (int i=0;i<7;i++) {
         falhar=i; assert(player_criar()==NULL); assert(vivos==0);
     }
     for (int i=0;i<2;i++) {
@@ -40,6 +40,13 @@ int main(void) {
     assert(!player_reproduzir(p,&c) && player_atual(p)==&a);
     assert(!player_avancar(p) && player_atual(p)==&a);
     falhar=-1; assert(player_avancar(p) && player_atual(p)==&b);
+    assert(player_enfileirar(p,&c) && player_proxima(p)==&c);
+    falhar=0;
+    assert(!player_enfileirar(p,&a) && player_proxima(p)==&c);
+    assert(!player_proximo(p) && player_atual(p)==&b && player_proxima(p)==&c);
+    falhar=-1;
+    assert(player_proximo(p) && player_atual(p)==&c && player_proxima(p)==NULL);
+    assert(player_anterior(p) && player_atual(p)==&b);
     player_destruir(p); assert(vivos==0);
     int a1=1,a2=2;
     t_lse *l=lse_criar(); assert(l); assert(lse_inserir_inicio(l,&a1));

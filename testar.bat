@@ -30,13 +30,17 @@ gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M06/test_m06.c src/ls
 if errorlevel 1 exit /b 1
 build\test_m06.exe
 if errorlevel 1 exit /b 1
-gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M07/test_m07.c src/lse.c src/pilha.c src/player.c -o build/test_m07.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M07/test_m07.c src/lse.c src/pilha.c src/fila.c src/player.c -o build/test_m07.exe
 if errorlevel 1 exit /b 1
 build\test_m07.exe
 if errorlevel 1 exit /b 1
 gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M08/test_m08.c src/lse.c src/fila.c -o build/test_m08.exe
 if errorlevel 1 exit /b 1
 build\test_m08.exe
+if errorlevel 1 exit /b 1
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M09/test_m09.c src/lse.c src/pilha.c src/fila.c src/player.c -o build/test_m09.exe
+if errorlevel 1 exit /b 1
+build\test_m09.exe
 if errorlevel 1 exit /b 1
 gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_lse.c src/lse.c -o build/test_lse.exe
 if errorlevel 1 exit /b 1
@@ -53,5 +57,9 @@ if errorlevel 1 exit /b 1
 gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_m05_m08_proprios.c src/player.c src/pilha.c src/fila.c src/lse.c -o build/test_proprios.exe
 if errorlevel 1 exit /b 1
 build\test_proprios.exe
+if errorlevel 1 exit /b 1
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c -o build/test_miniplayer.exe
+if errorlevel 1 exit /b 1
+build\test_miniplayer.exe
 if errorlevel 1 exit /b 1
 echo Todos os testes passaram.

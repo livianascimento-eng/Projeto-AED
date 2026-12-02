@@ -36,21 +36,54 @@ Integrantes: **Camila** e **Lívia**
 ## Missão M04 — 18/11 — Inserção no fim, remoção e busca
 - **Papéis:** programou: Lívia · revisou: Camila
 - **Objetivo:** implementar `lse_inserir_fim`, `lse_remover_inicio`, `lse_buscar` e `lse_remover`.
-- **O que implementamos:** as quatro funções, a partir dos comentários TODO M04 de `lse.c`, e testes próprios em `missoes/M04/test_m04.c`.
+- **O que implementamos:** as quatro funções em `src/lse.c` e as partes do `missoes/M04/test_m04.c` marcadas para a dupla completar (inserção no fim, busca, remoções no início/meio/fim e remoção do início).
 - **Decisão técnica:** `lse_remover` percorre a lista guardando o nó `anterior` para religar a cadeia. Ela libera só o nó e devolve a carga ao chamador. O comparador retorna 0 para igualdade.
 - **Problema e solução:** remover o último nó exige que `anterior->prox` vire `NULL`, e remover o primeiro exige atualizar `inicio`. Os dois casos foram testados separadamente. Outro ponto: se a carga for `NULL`, o retorno de `lse_remover` fica ambíguo. Documentamos que, nesse caso, é preciso conferir se o tamanho mudou.
-- **Pendência:** não recebemos o enunciado oficial da M04. Precisamos confirmar com o professor se as funções e os testes estão de acordo.
+- **Ajuste no teste fornecido:** o teste usa `t_musica`, mas só incluía `lse.h`; acrescentamos `#include "musica.h"` e completamos a inicialização das músicas (`{11,"A","",0}`) para compilar sem avisos. Nenhuma asserção fornecida foi alterada.
 - **Evidências:** `make test_m04` → "M04: todos os testes passaram." (T15–T22).
 - **Próxima ação:** inserção ordenada (M05, 23/11).
 
-## M05 — Inserção ordenada
-Implementei a inserção usando o comparador. Mantive os iguais na ordem de chegada e completei os testes que estavam com assert(1==0). Testei vazio, início, meio, fim, empates e entradas inválidas. Os testes passaram.
+## Missão M05 — 23/11 — Inserção ordenada
+- **Papéis:** programou: Camila · revisou: Lívia
+- **Objetivo:** inserir cargas em ordem usando um comparador genérico, sem ordenar a lista inteira depois.
+- **O que implementamos:** `lse_inserir_ordenado` em `src/lse.c` e os testes de `missoes/M05/test_m05.c`, que estavam com `assert(1==0)`.
+- **Decisão técnica:** avançamos enquanto `comparar(atual->carga, carga_nova) <= 0`. Com `<=`, o novo elemento entra depois dos iguais, então os empates ficam na ordem de chegada (inserção estável).
+- **Problema e solução:** se o `malloc` do novo nó falhasse depois de começar a mexer nos ponteiros, a lista ficaria quebrada. Por isso alocamos o nó antes de percorrer e só religamos `anterior`/`inicio` no final.
+- **Evidências:** `make test_m05` → "M05: todos os testes passaram."; regressão M03/M04 passou.
+- **Próxima ação:** pilha (M06).
 
-## M06 — Pilha
-Implementei a pilha reaproveitando a lista. Tratei falha na criação para não deixar memória alocada. Acrescentei um teste intercalando inserções, consultas e retiradas. Os testes da missão e os anteriores passaram.
+## Missão M06 — 25/11 — Pilha
+- **Papéis:** programou: Lívia · revisou: Camila
+- **Objetivo:** implementar uma pilha LIFO genérica por composição com a LSE.
+- **O que implementamos:** `pilha_criar`, `pilha_empilhar`, `pilha_desempilhar`, `pilha_topo` e `pilha_destruir` em `src/pilha.c`, delegando para `lse_inserir_inicio`, `lse_remover_inicio` e `lse_primeiro`; teste próprio de intercalação em `tests/test_m05_m08_proprios.c`.
+- **Decisão técnica:** a pilha usa o início da lista como topo, porque inserir e remover no início são O(1). Remover no fim de uma LSE seria O(n), já que seria preciso achar o penúltimo nó.
+- **Problema e solução:** em `pilha_criar`, se a pilha fosse alocada e `lse_criar` falhasse, a pilha vazaria. Tratamos liberando a pilha antes de retornar `NULL`.
+- **Evidências:** `make test_m06` → "M06: todos os testes passaram."; testes próprios e regressão passaram.
+- **Próxima ação:** histórico e navegação (M07).
 
-## M07 — Histórico
-Criei o player com duas pilhas. Para não perder a música quando falta memória, empilho antes de remover. Testei voltar, avançar, selecionar a mesma música e escolher outra depois de voltar. Também simulei falhas de alocação. Os testes passaram.
+## Missão M07 — 27/11 — Histórico e navegação
+- **Papéis:** programou: Camila · revisou: Lívia
+- **Objetivo:** navegar entre músicas (anterior/avançar) com duas pilhas independentes.
+- **O que implementamos:** `include/player.h` e `src/player.c` com `atual`, `historico` e `avanco`; demonstração em `src/miniplayer.c`.
+- **Decisão técnica:** na transferência entre pilhas, primeiro consultamos o topo da origem, depois empilhamos a atual no destino e só então removemos da origem. Assim, se o empilhamento falhar, o estado continua igual.
+- **Problema e solução:** se o player fosse destruído com um destrutor de cargas, as músicas da biblioteca seriam liberadas por engano. `player_destruir` destrói as pilhas com `NULL`, e as músicas continuam pertencendo a quem as criou. Também simulamos falhas de alocação em `tests/test_falhas.c`.
+- **Evidências:** `make test_m07` → "M07: todos os testes passaram."; `make test_falhas` → "Falhas de alocacao: OK".
+- **Próxima ação:** fila e ponteiro `fim` (M08).
 
-## M08 — Fila
-Implementei a fila usando a lista e rodei M08 antes de otimizar. Depois acrescentei fim e atualizei as inserções e remoções. Repeti os testes e conferi no código que inserir no fim não percorre a lista. Todos passaram. A próxima etapa é integrar a fila ao player na M09.
+## Missão M08 — 30/11 — Fila e otimização da LSE
+- **Papéis:** programou: Lívia · revisou: Camila
+- **Objetivo:** implementar uma fila FIFO por composição e tornar a inserção no fim O(1).
+- **O que implementamos:** `src/fila.c`, delegando para `lse_inserir_fim` e `lse_remover_inicio`; campo `fim` em `struct lse`.
+- **Decisão técnica:** rodamos `make test_m08` antes de otimizar, para ter uma referência. Depois acrescentamos `fim` e repetimos os testes. A inserção no fim liga `fim->prox` direto ao novo nó, sem laço.
+- **Problema e solução:** `fim` precisa ser atualizado em todas as operações que mudam a lista. Os casos mais fáceis de esquecer eram remover o último nó (em `lse_remover`, `fim` passa a ser o `anterior`) e a inserção ordenada no final. Os testes de lista mista da M08 cobrem esses casos.
+- **Evidências:** `make test_m08` → "M08: testes aprovados", antes e depois da otimização; regressão M01–M07 passou.
+- **Próxima ação:** integrar a fila ao player (M09, 02/12).
+
+## Missão M09 — 02/12 — Integração da fila de reprodução
+- **Papéis:** programou: Camila · revisou: Lívia
+- **Objetivo:** integrar a fila FIFO da M08 ao player da M07, sem mudar a navegação por histórico e avanço.
+- **O que implementamos:** `player_enfileirar`, `player_proxima` e `player_proximo` em `src/player.c`, com `t_fila *fila` na representação privada; demonstração com biblioteca em `src/miniplayer.c`; teste de integração em `tests/test_miniplayer.c`.
+- **Decisão técnica:** `player_proximo` consulta a frente da fila, chama `player_reproduzir` e só retira da fila se a reprodução deu certo. Assim reaproveitamos as regras da M07 (mesma música não muda as pilhas; música diferente limpa o avanço).
+- **Problema e solução:** com a fila dentro do player, o teste da M07 parou de compilar, porque o `Makefile.incremental` da M07 não inclui `fila.c`. Para não alterar o arquivo fornecido, acrescentamos essa dependência no Makefile principal.
+- **Evidências:** `make test_m09` → "M09: testes aprovados."; `make test_missoes` passou de M01 a M09.
+- **Próxima ação:** persistência em arquivos (M10).

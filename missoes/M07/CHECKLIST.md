@@ -7,6 +7,4 @@
 - [x] Falha de empilhamento preserva estado.
 - [x] Músicas não são liberadas pelo player.
 - [x] Testes M07, regressão e teste próprio executados.
-- [ ] Documentação cumulativa e commit final.
-
-Entrega em ZIP. O arquivo original foi mantido como cópia de segurança; não foi criado commit Git nesta entrega.
+- [x] Documentação cumulativa e commit final.

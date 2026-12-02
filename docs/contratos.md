@@ -46,27 +46,28 @@ Para **cada função**, preencher:
 - Chave e carga NULL sao repassadas ao comparador; ele deve saber trata-las se usadas. Todos os ponteiros de cargas nao nulas devem permanecer validos.
 - Uma carga NULL torna o retorno ambiguo: na remocao, conferir a mudanca do tamanho. A assinatura original foi preservada.
 - As operacoes nao copiam cargas. Nao usar destrutor que libera duas vezes uma carga compartilhada.
-- Testes: missoes/M04/test_m04.c (testes proprios da dupla; o enunciado oficial da M04 nao foi recebido).
+- API futura: para eliminar a ambiguidade, a remocao poderia retornar um codigo de status e devolver a carga por um parametro de saida, por exemplo `int lse_remover(t_lse *l, const void *chave, t_comparador cmp, void **carga_removida)`. Assim, carga NULL e "nao encontrado" ficariam distintos.
+- Testes: missoes/M04/test_m04.c (teste fornecido, completado pela dupla).
 
 ## M05 — Inserção ordenada
 - Assinatura: `int lse_inserir_ordenado(t_lse *lista, void *carga, t_comparador comparar)`.
 - Antes: lista válida e ordenada pelo mesmo comparador. Cargas compatíveis com o comparador; NULL só pode ser usado se ele souber tratar.
-- Depois: acrescento um nó na posição correta, após os iguais; tamanho aumenta em 1 e inicio/fim são atualizados.
+- Depois: acrescenta um nó na posição correta, após os iguais; tamanho aumenta em 1 e inicio/fim são atualizados.
 - Retorno: 1 no sucesso; 0 para lista/comparador NULL ou falha de alocação, sem modificar a lista.
 - Memória: a lista aloca o nó, sem copiar a carga. Remoção/destruição libera o nó. Carga só é liberada por callback ou pelo dono.
 - Invariantes: ordem estável, tamanho correto, encadeamento sem ciclos e fim correto.
 - Testes: M05, M08 e test_falhas.
 
 ## M06 — Pilha
-Em todas as funções, a pilha mantém a lista privada e a ordem LIFO. As cargas precisam continuar válidas. NULL como carga é aceito pela lista, mas torna ambíguo o retorno das consultas e remoções. Nos testes uso cargas não nulas.
+Em todas as funções, a pilha mantém a lista privada e a ordem LIFO. As cargas precisam continuar válidas. NULL como carga é aceito pela lista, mas torna ambíguo o retorno das consultas e remoções. Nos testes usamos cargas não nulas.
 
 | Nome e assinatura | Antes e depois | Retorno / falha | Memória | Testes |
 |---|---|---|---|---|
-| `t_pilha *pilha_criar(void)` | Sem pré-condição; cria pilha vazia | ponteiro / NULL | Aloco pilha e lista; libero alocação parcial em falha | M06, falhas via player |
+| `t_pilha *pilha_criar(void)` | Sem pré-condição; cria pilha vazia | ponteiro / NULL | Aloca pilha e lista; libera alocação parcial em falha | M06, falhas via player |
 | `int pilha_empilhar(t_pilha *p, void *c)` | Pilha válida; c vira topo, anteriores mantidos | 1 / 0 sem alteração para p NULL ou falta de memória | Lista aloca um nó; não copia c | M06, próprios, falhas via player |
-| `void *pilha_desempilhar(t_pilha *p)` | Retiro só o topo; preservo LIFO | carga / NULL para p NULL ou vazia | Libero nó; devolvo carga sem liberar | M06, próprios |
-| `void *pilha_topo(const t_pilha *p)` | Consulto sem alterar | carga / NULL para p NULL ou vazia | Sem alocação/liberação | M06, próprios |
-| `void pilha_destruir(t_pilha *p, void (*d)(void *))` | Pilha válida ou NULL; não usar após destruir | sem retorno; NULL não faz nada | Libero lista, nós e pilha; d opcional libera cada carga restante | M06 |
+| `void *pilha_desempilhar(t_pilha *p)` | Retira só o topo; preserva LIFO | carga / NULL para p NULL ou vazia | Libera o nó; devolve a carga sem liberar | M06, próprios |
+| `void *pilha_topo(const t_pilha *p)` | Consulta sem alterar | carga / NULL para p NULL ou vazia | Sem alocação/liberação | M06, próprios |
+| `void pilha_destruir(t_pilha *p, void (*d)(void *))` | Pilha válida ou NULL; não usar após destruir | sem retorno; NULL não faz nada | Libera lista, nós e pilha; d opcional libera cada carga restante | M06 |
 
 Callback de destruição exige cargas compatíveis e propriedade exclusiva para não liberar duas vezes.
 
@@ -75,22 +76,34 @@ Invariantes: nenhuma pilha de navegação guarda NULL; ambas são independentes;
 
 | Nome e assinatura | Antes e depois | Retorno / falha | Memória | Testes |
 |---|---|---|---|---|
-| `t_player *player_criar(void)` | Sem pré-condição; atual NULL e pilhas vazias | ponteiro / NULL | Aloco controlador e pilhas; libero tudo que já foi alocado se falhar | M07, falhas |
-| `int player_reproduzir(t_player *p, t_musica *m)` | p e m válidos; guardo atual no histórico e limpo avanço. Mesma referência não altera nada | 1 / 0 para NULL ou falha de empilhar, sem alteração | Pode alocar nó; esvaziar avanço libera só nós | M07, próprios, falhas |
-| `int player_anterior(t_player *p)` | p válido; passo atual ao avanço e recupero histórico | 1 / 0 para p NULL, histórico vazio ou falha de empilhar; preservo estado na falha | Aloco nó de destino antes de liberar nó de origem | M07, próprios, falhas |
-| `int player_avancar(t_player *p)` | p válido; passo atual ao histórico e recupero avanço | 1 / 0 para p NULL, avanço vazio ou falha de empilhar; preservo estado na falha | Mesma regra de anterior | M07, próprios, falhas |
+| `t_player *player_criar(void)` | Sem pré-condição; atual NULL e pilhas vazias | ponteiro / NULL | Aloca controlador e pilhas; libera tudo que já foi alocado se falhar | M07, falhas |
+| `int player_reproduzir(t_player *p, t_musica *m)` | p e m válidos; guarda a atual no histórico e limpa o avanço. Mesma referência não altera nada | 1 / 0 para NULL ou falha de empilhar, sem alteração | Pode alocar nó; esvaziar avanço libera só nós | M07, próprios, falhas |
+| `int player_anterior(t_player *p)` | p válido; passa a atual ao avanço e recupera o histórico | 1 / 0 para p NULL, histórico vazio ou falha de empilhar; preserva o estado na falha | Aloca o nó de destino antes de liberar o de origem | M07, próprios, falhas |
+| `int player_avancar(t_player *p)` | p válido; passa a atual ao histórico e recupera o avanço | 1 / 0 para p NULL, avanço vazio ou falha de empilhar; preserva o estado na falha | Mesma regra de anterior | M07, próprios, falhas |
 | `t_musica *player_atual(const t_player *p)` | Consulta sem alteração | referência / NULL para p NULL ou sem atual | Não aloca nem libera | M07, próprios |
-| `void player_destruir(t_player *p)` | p válido ou NULL; não usar após destruir | sem retorno; NULL não faz nada | Libero pilhas e controlador, nunca músicas | M07, falhas |
+| `void player_destruir(t_player *p)` | p válido ou NULL; não usar após destruir | sem retorno; NULL não faz nada | Libera pilhas e controlador, nunca músicas | M07, falhas |
 
 ## M08 — Fila
 Invariantes: ordem FIFO, lista privada, tamanho e extremos corretos. A política de cargas e callback é a mesma da pilha.
 
 | Nome e assinatura | Antes e depois | Retorno / falha | Memória | Testes |
 |---|---|---|---|---|
-| `t_fila *fila_criar(void)` | Sem pré-condição; cria fila vazia | ponteiro / NULL | Aloco fila e lista, liberando alocação parcial em falha | M08, falhas |
-| `int fila_enfileirar(t_fila *f, void *c)` | f válido; c entra depois do último | 1 / 0 para f NULL ou falha, sem alteração | Aloco nó, sem copiar carga | M08, próprios |
-| `void *fila_desenfileirar(t_fila *f)` | Retiro somente a frente | carga / NULL para f NULL ou vazia | Libero nó, devolvo carga | M08, próprios |
+| `t_fila *fila_criar(void)` | Sem pré-condição; cria fila vazia | ponteiro / NULL | Aloca fila e lista, liberando alocação parcial em falha | M08, falhas |
+| `int fila_enfileirar(t_fila *f, void *c)` | f válido; c entra depois do último | 1 / 0 para f NULL ou falha, sem alteração | Aloca o nó, sem copiar carga | M08, próprios |
+| `void *fila_desenfileirar(t_fila *f)` | Retira somente a frente | carga / NULL para f NULL ou vazia | Libera o nó, devolve a carga | M08, próprios |
 | `void *fila_frente(const t_fila *f)` | Consulta sem alteração | carga / NULL para f NULL ou vazia | Não aloca nem libera | M08, próprios |
-| `void fila_destruir(t_fila *f, void (*d)(void *))` | f válido ou NULL; não usar depois | sem retorno; NULL não faz nada | Libero nós, lista e fila; callback opcional nas cargas restantes | M08 |
+| `void fila_destruir(t_fila *f, void (*d)(void *))` | f válido ou NULL; não usar depois | sem retorno; NULL não faz nada | Libera nós, lista e fila; callback opcional nas cargas restantes | M08 |
 
-Atualização da LSE: inicio e fim são NULL exatamente quando tamanho é zero. Com um nó, inicio == fim; em lista não vazia, fim->prox == NULL e fim é alcançável. Revisei criar, inserir início/fim/ordenado e remover início/por chave para preservar isso. Na destruição, todos os nós e a própria lista são liberados. As assinaturas e os retornos das operações anteriores continuam iguais.
+Atualização da LSE: inicio e fim são NULL exatamente quando tamanho é zero. Com um nó, inicio == fim; em lista não vazia, fim->prox == NULL e fim é alcançável. Revisamos criar, inserir início/fim/ordenado e remover início/por chave para preservar isso. Na destruição, todos os nós e a própria lista são liberados. As assinaturas e os retornos das operações anteriores continuam iguais.
+
+## M09 — Fila de reprodução no player
+Invariantes: a fila, o histórico e o avanço são independentes e não guardam NULL. A biblioteca continua dona das músicas; o player só guarda referências.
+
+| Nome e assinatura | Antes e depois | Retorno / falha | Memória | Testes |
+|---|---|---|---|---|
+| `int player_enfileirar(t_player *p, t_musica *m)` | p e m válidos; m entra no fim da fila. Atual e pilhas não mudam; duplicatas permitidas | 1 / 0 para p ou m NULL ou falha de alocação, sem alteração | Aloca um nó na fila; não copia a música | M09, integração, falhas |
+| `t_musica *player_proxima(const t_player *p)` | Consulta a frente da fila sem retirar | referência / NULL para p NULL ou fila vazia | Não aloca nem libera | M09, integração |
+| `int player_proximo(t_player *p)` | Reproduz a frente da fila e retira exatamente uma entrada. Segue `player_reproduzir`: mesma música não mexe nas pilhas; outra limpa o avanço | 1 / 0 para p NULL, fila vazia ou falha ao reproduzir, sem alteração | Pode alocar nó no histórico; libera o nó da fila | M09, integração, falhas |
+
+`player_criar` passa a criar também a fila, liberando tudo o que já foi alocado se alguma criação falhar. `player_destruir` libera histórico, avanço e fila, nunca as músicas. `player_anterior`, `player_avancar` e `player_reproduzir` não consomem a fila.
+

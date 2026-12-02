@@ -1,5 +1,4 @@
-# M04: pode ser incluido pelo Makefile principal OU executado isoladamente.
-# Na raiz: make -f missoes/M04/Makefile.incremental test_m04
+# M04 — executavel independente; pode ser incluido no Makefile principal.
 M04_CC := gcc
 M04_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
 TESTES_MISSOES += test_m04

@@ -5,5 +5,3 @@
 - [x] Todas as mutações preservam inicio, fim e tamanho.
 - [x] Inserção no fim sem percurso.
 - [x] Regressão e documentação atualizadas.
-
-Entrega em ZIP. O arquivo original foi mantido como cópia de segurança; não foi criado commit Git nesta entrega.
