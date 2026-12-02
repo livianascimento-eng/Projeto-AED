@@ -1,6 +1,6 @@
 # MiniPlayer — ICC002
 
-Dupla: Camila e Lívia
+Dupla: Camila dos Santos e Lívia Karolina
 
 Gerenciador de biblioteca musical com reprodução simulada, em C.
 
