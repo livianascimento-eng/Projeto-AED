@@ -135,3 +135,29 @@ O player passou a ter `t_fila *fila` junto com o histórico e o avanço, usando 
 Ordem das operações em `player_proximo`: consultar a frente da fila, reproduzir e só então retirar. Se `player_reproduzir` falhar por falta de memória ao empilhar, nada foi retirado da fila e o estado anterior continua intacto. Na criação, cada estrutura é criada em sequência, e uma falha libera as anteriores.
 Complexidade: enfileirar e consultar a próxima O(1) (graças ao ponteiro `fim` da M08); próximo O(k+1), com k entradas no avanço a limpar quando a música muda; anterior/avançar O(1); destruir O(h+a+q).
 
+
+## M10–M11 — Persistência e aplicação integrada
+`persistencia.c` usa somente as interfaces públicas de LSE e música. O menu fica
+em `main.c`; a apresentação anterior foi mantida em `miniplayer.c`.
+A biblioteca possui as músicas, e o player guarda referências emprestadas.
+O menu não remove músicas; cadastro e carga preservam ordem e duplicatas.
+A posição na lista é a chave para selecionar, mesmo quando IDs se repetem.
+
+Salvar percorre primeiro para validar todos os registros, sem abrir/truncar o
+arquivo. Depois abre e grava com um contexto privado FILE* + indicador de erro,
+pois o callback da LSE não recebe contexto. Esse uso é sequencial, não reentrante
+e não seguro para threads. O contexto é reinicializado em cada chamada.
+Carregar lê por fgetc em buffer limitado, detecta NUL e excesso e valida números
+com strtol e limites de int. Não usa strtok para não perder campos vazios.
+LF, CRLF e última linha sem quebra são aceitos. CR isolado é rejeitado.
+
+Em erro de criação ou inserção, libera a música ainda não inserida e toda a lista
+parcial. Verifica ferror e fclose. O menu prepara a nova lista e um player vazio;
+só depois destrói o player antigo e a biblioteca antiga. Se qualquer preparação
+falha, a sessão anterior permanece intacta. Ao sair, salva e destrói player antes
+da biblioteca. Não persiste ponteiros nem estado de reprodução.
+
+Salvar e carregar: O(n) para n músicas com campos limitados. Cada inserção no fim
+é O(1), conforme M08. Espaço auxiliar O(1), além das O(n) músicas e nós carregados.
+Listar e localizar por posição são O(n), cadastro no fim é O(1).
+A troca de sessão também precisa liberar O(h+a+q+n) estruturas antigas.

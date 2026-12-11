@@ -87,3 +87,21 @@ Integrantes: **Camila** e **Lívia**
 - **Problema e solução:** com a fila dentro do player, o teste da M07 parou de compilar, porque o `Makefile.incremental` da M07 não inclui `fila.c`. Para não alterar o arquivo fornecido, acrescentamos essa dependência no Makefile principal.
 - **Evidências:** `make test_m09` → "M09: testes aprovados."; `make test_missoes` passou de M01 a M09.
 - **Próxima ação:** persistência em arquivos (M10).
+
+## Missão M10 — 04/12 — Persistência da biblioteca
+- **Papéis:** programou: Lívia · revisou: Camila
+- **Objetivo:** salvar a biblioteca em arquivo texto e reconstruí-la em outra execução, sem gravar ponteiros nem o estado do player.
+- **O que implementamos:** `include/persistencia.h` e `src/persistencia.c` com `biblioteca_salvar` e `biblioteca_carregar`; teste próprio em `tests/test_m10_m11_proprios.c`.
+- **Decisão técnica:** `biblioteca_salvar` percorre a lista duas vezes: primeiro só valida os registros e, só se todos forem válidos, abre o arquivo com `w` e grava. Assim, dados inválidos nunca apagam um arquivo que já existia. Como o callback de `lse_percorrer` só recebe a carga, usamos um contexto privado (`FILE*` e indicador de erro) reiniciado a cada chamada; por isso o salvamento não é reentrante.
+- **Problema e solução:** `musica_criar` trunca títulos com mais de 79 bytes, então um arquivo com campo longo seria aceito em silêncio. Validamos o tamanho e os caracteres de cada campo antes de criar a música. Também não usamos `strtok`, porque ele junta separadores seguidos e perderia campos vazios como `1;A;;10`; separamos os campos manualmente.
+- **Evidências:** `make test_m10` → "M10: testes passaram"; `make test_persistencia_proprios` → "M10/M11 proprios: OK".
+- **Próxima ação:** integração e testes finais (M11, 07/12).
+
+## Missão M11 — 07/12 — Integração e testes finais
+- **Papéis:** programou: Camila · revisou: Lívia
+- **Objetivo:** integrar biblioteca, player e persistência em uma aplicação com menu textual.
+- **O que implementamos:** menu em `src/main.c` (cadastrar, listar, localizar, reproduzir, fila, navegação, carregar e salvar); a demonstração da M09 continua acessível com `--demo-m09`; teste do menu em `tests/test_sistema.py`, com três execuções separadas do programa.
+- **Decisão técnica:** a chave para escolher uma música é a sua posição na listagem (1..n). Como a biblioteca aceita IDs repetidos, buscar por ID não identificaria uma música única; a posição sempre identifica.
+- **Problema e solução:** se a carga destruísse a sessão antes de terminar, um arquivo inválido deixaria o programa sem biblioteca. A opção 11 carrega a nova biblioteca e cria um player vazio primeiro; só se as duas coisas derem certo destrói o player antigo e depois a biblioteca antiga. Outro problema: uma entrada longa demais deixava o resto da linha para a próxima pergunta do menu; a função de leitura descarta o restante da linha.
+- **Evidências:** `make test_m11` → "M11: integracao aprovada"; `make test_m11_san` sem diagnósticos; `make test_sistema` com as três execuções aprovadas (`docs/evidencias/`).
+- **Próxima ação:** apresentação (M12, 09/12).

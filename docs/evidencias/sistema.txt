@@ -1,0 +1,5 @@
+$ make test_sistema
+python3 tests/test_sistema.py
+Execucao 1: A/B/C, navegacao, arquivo invalido e salvamento: OK
+Execucao 2: campos e ordem recuperados, player vazio: OK
+Execucao 3: IDs duplicados por posicao e entradas invalidas: OK

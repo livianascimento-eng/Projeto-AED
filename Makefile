@@ -6,7 +6,7 @@ APP = $(BUILD)/miniplayer
 all: $(APP)
 $(BUILD):
 	mkdir -p $(BUILD)
-$(APP): src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c $(wildcard include/*.h) | $(BUILD)
+$(APP): src/persistencia.c src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c $(wildcard include/*.h) | $(BUILD)
 	$(CC) $(CFLAGS) $(filter %.c,$^) -o $@
 $(BUILD)/test_musica: tests/test_musica.c src/musica.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ -o $@
@@ -54,3 +54,12 @@ build/test_falhas: tests/test_falhas.c src/player.c src/pilha.c src/fila.c src/l
 	$(CC) $(CFLAGS) $(filter %.c,$^) -Wl,--wrap=malloc -Wl,--wrap=free -o $@
 test_falhas: build/test_falhas
 	./build/test_falhas
+
+.PHONY: test_persistencia_proprios test_sistema
+build/test_persistencia_proprios: tests/test_m10_m11_proprios.c src/persistencia.c src/lse.c src/musica.c $(wildcard include/*.h) | $(BUILD)
+	$(CC) $(CFLAGS) $(filter %.c,$^) $(LDFLAGS) -o $@
+test_persistencia_proprios: build/test_persistencia_proprios
+	./build/test_persistencia_proprios
+test: test_persistencia_proprios
+test_sistema: $(APP)
+	python3 tests/test_sistema.py

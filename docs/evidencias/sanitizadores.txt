@@ -1,0 +1,68 @@
+$ make test_m11_san
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M11/test_m11.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c  -o build/test_m11_san
+ASAN_OPTIONS=detect_leaks=1 ./build/test_m11_san
+M11: integracao aprovada
+
+$ ASAN_OPTIONS=detect_leaks=1 make CFLAGS='-std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer' LDFLAGS='-fsanitize=address,undefined' all test test_sistema (M03_CFLAGS..M11_CFLAGS iguais)
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer src/persistencia.c src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c -o build/miniplayer
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_musica.c src/musica.c -o build/test_musica
+./build/test_musica
+M01: testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude missoes/M02/TESTE_INCREMENTAL_M02.c src/lse.c -o build/m02_incremental
+./build/m02_incremental
+M02: testes de contrato passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M03/test_m03.c src/lse.c -o build/test_m03_incremental
+./build/test_m03_incremental
+M03: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M04/test_m04.c src/lse.c -o build/test_m04_incremental
+./build/test_m04_incremental
+M04: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M05/test_m05.c src/lse.c -o build/test_m05_incremental
+./build/test_m05_incremental
+M05: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M06/test_m06.c src/pilha.c src/lse.c -o build/test_m06_incremental
+./build/test_m06_incremental
+M06: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M07/test_m07.c src/player.c src/pilha.c src/lse.c src/fila.c -fsanitize=address,undefined -o build/test_m07_incremental
+./build/test_m07_incremental
+M07: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M08/test_m08.c src/fila.c src/lse.c -o build/test_m08_incremental
+./build/test_m08_incremental
+M08: testes aprovados
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c -fsanitize=address,undefined -o build/test_m09_incremental
+./build/test_m09_incremental
+M09: testes aprovados.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M10/test_m10.c src/persistencia.c src/lse.c src/musica.c -fsanitize=address,undefined -o build/test_m10_incremental
+./build/test_m10_incremental
+M10: testes passaram
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M11/test_m11.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c -fsanitize=address,undefined -o build/test_m11_incremental
+./build/test_m11_incremental
+M11: integracao aprovada
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_lse.c src/lse.c -o build/test_lse
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_m05_m08_proprios.c src/player.c src/pilha.c src/fila.c src/lse.c -o build/test_proprios
+./build/test_proprios
+Testes proprios M05-M08: OK
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_pilha.c src/pilha.c src/lse.c -o build/test_pilha
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_fila.c src/fila.c src/lse.c -o build/test_fila
+== build/test_musica ==
+M01: testes passaram.
+== build/test_lse ==
+test_lse: OK
+== build/test_pilha ==
+test_pilha: OK
+== build/test_fila ==
+test_fila: OK
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c -o build/test_miniplayer
+./build/test_miniplayer
+test_miniplayer: OK
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer tests/test_m10_m11_proprios.c src/persistencia.c src/lse.c src/musica.c -fsanitize=address,undefined -o build/test_persistencia_proprios
+./build/test_persistencia_proprios
+M10/M11 proprios: OK
+./build/test_lse
+test_lse: OK
+python3 tests/test_sistema.py
+Execucao 1: A/B/C, navegacao, arquivo invalido e salvamento: OK
+Execucao 2: campos e ordem recuperados, player vazio: OK
+Execucao 3: IDs duplicados por posicao e entradas invalidas: OK
+codigo de saida: 0
